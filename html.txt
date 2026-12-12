@@ -1,0 +1,1150 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Song Pee Nong Run 1.0 - โครงการเดิน-วิ่งเพื่อสุขภาพ</title>
+    <!-- โหลดฟอนต์ Prompt และ Bootstrap 5 + QR Code Scanner + Confetti -->
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <style>
+        :root {
+            --primary: #0d9488;
+            --primary-dark: #0f766e;
+            --secondary: #f59e0b;
+            --accent: #2563eb;
+        }
+        body {
+            background: linear-gradient(135deg, #e0f2fe 0%, #ccfbf1 50%, #fef3c7 100%);
+            font-family: 'Prompt', sans-serif;
+            min-height: 100vh;
+            color: #1e293b;
+        }
+        .card {
+            border: none;
+            border-radius: 22px;
+            box-shadow: 0 10px 30px rgba(15, 118, 110, 0.08);
+            background: rgba(255, 255, 255, 0.96);
+            margin-bottom: 20px;
+        }
+        /* แบนเนอร์โลโก้โครงการ Song Pee Nong Run 1.0 */
+        .hero-banner {
+            background: linear-gradient(135deg, #0f766e 0%, #0284c7 60%, #f59e0b 100%);
+            border-radius: 22px;
+            padding: 18px 20px;
+            color: white;
+            text-align: center;
+            box-shadow: 0 10px 25px rgba(13, 148, 136, 0.25);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+        .hero-banner::after {
+            content: "";
+            position: absolute;
+            top: -30px;
+            right: -30px;
+            width: 120px;
+            height: 120px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 50%;
+        }
+        .hero-badge {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(4px);
+            padding: 3px 14px;
+            border-radius: 50px;
+            font-size: 0.78rem;
+            font-weight: 500;
+            display: inline-block;
+            margin-bottom: 6px;
+        }
+        .total-km-box {
+            background: linear-gradient(45deg, #0f766e, #0284c7);
+            color: white;
+            border-radius: 20px;
+            padding: 16px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .nav-pills .nav-link {
+            color: #475569;
+            font-weight: 500;
+            border-radius: 50px;
+            font-size: 0.88rem;
+            padding: 8px 10px;
+            white-space: nowrap;
+        }
+        .nav-pills .nav-link.active {
+            background: linear-gradient(45deg, #0d9488, #0284c7);
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(13, 148, 136, 0.3);
+        }
+        #reader {
+            width: 100%;
+            min-height: 260px;
+            background: #0f172a;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+        .btn-checkpoint {
+            height: 68px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 16px;
+            display: none;
+            margin-bottom: 10px;
+            box-shadow: 0 6px 15px rgba(22, 163, 74, 0.25);
+        }
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.78);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            backdrop-filter: blur(2px);
+        }
+        .history-card {
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            background: #fff;
+            padding: 12px;
+            margin-bottom: 10px;
+            font-size: 0.85rem;
+        }
+        .btn-voice-unlock {
+            background: #fff;
+            border: 2px solid #0d9488;
+            color: #0f766e;
+            border-radius: 50px;
+            padding: 6px 22px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.25s ease;
+        }
+        .btn-voice-unlock:hover {
+            background: #0d9488;
+            color: #fff;
+        }
+        .rank-badge {
+            background: linear-gradient(45deg, #0d9488, #0284c7);
+            color: white;
+            padding: 6px 18px;
+            border-radius: 50px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-bottom: 10px;
+        }
+        .hub-label {
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-top: 15px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid #e2e8f0;
+            padding-bottom: 4px;
+            display: block;
+        }
+        .btn-hub {
+            font-weight: 600;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            border: none;
+        }
+        .pagination-btn {
+            border-radius: 10px;
+            margin: 2px;
+            min-width: 38px;
+        }
+        /* แผนผังจุดสแกน A - B - C */
+        .route-guide {
+            background: #f0fdfa;
+            border: 1px solid #99f6e4;
+            border-radius: 16px;
+            padding: 12px;
+            margin-bottom: 14px;
+        }
+        .route-step {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 0.82rem;
+            padding: 4px 0;
+        }
+        .point-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            font-weight: 700;
+            color: #fff;
+            margin-right: 8px;
+            flex-shrink: 0;
+        }
+        .toast-alert {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1e293b;
+            color: #fff;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-size: 0.88rem;
+            z-index: 10000;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.25);
+            display: none;
+            text-align: center;
+            max-width: 90%;
+        }
+    </style>
+</head>
+<body>
+
+<!-- หน้าจอโหลดข้อมูล -->
+<div id="loading" class="loading-overlay">
+    <div class="text-center">
+        <div class="spinner-border text-success mb-2" style="width: 2.5rem; height: 2.5rem;"></div>
+        <div class="small fw-semibold text-secondary">กำลังประมวลผล...</div>
+    </div>
+</div>
+
+<!-- กล่องแจ้งเตือนแบบนุ่มนวล (แทน alert) -->
+<div id="toastBox" class="toast-alert"></div>
+
+<!-- Modal คู่มือและข่าวสารกิจกรรม -->
+<div class="modal fade" id="newsModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="border-radius: 22px;">
+      <div class="modal-header border-0 pb-0">
+        <h5 class="modal-title fw-bold text-success">📢 คู่มือและเส้นทาง Song Pee Nong Run 1.0</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body text-start"> 
+        <h6 class="fw-bold text-primary">🏃‍♂️ วิธีใช้งานระบบเช็คอินเดิน-วิ่ง:</h6>
+        <ol class="small mb-3">
+          <li>เปิดลิงก์ผ่านเบราว์เซอร์ <b>Google Chrome</b> หรือ <b>Safari</b> เพื่อการสแกนกล้องที่เสถียร</li>
+          <li>กดปุ่ม <b>"🔊 กดเปิดระบบเสียงทักทาย"</b> ด้านบน เพื่อให้ระบบ AI เรียกชื่อและแจ้งระยะทาง</li>
+          <li>ลงทะเบียนด้วย <b>เลข BIB</b> และ <b>ชื่อเล่น/ฉายา</b> ของท่าน</li>
+          <li>สแกน QR Code ตามจุดเช็คอิน <b>A, B, C</b> แล้วกดปุ่มยืนยันบันทึก</li>
+          <li>สามารถเช็กอันดับรวมและดาวน์โหลดเกียรติบัตรออนไลน์ได้ที่เมนู <b>"4. สถิติฉัน"</b></li>
+        </ol>
+        <hr>
+        <h6 class="fw-bold text-success">📍 แผนผังจุดสแกนและระยะทางสะสม:</h6>
+        <ul class="small mb-3">
+            <li><b>จุด A :</b> โรงเรียนบ้านสองพี่น้อง (จุดเริ่มต้น 0.0 กม.)</li>
+            <li><b>จุด B :</b> โรงพยาบาลส่งเสริมสุขภาพบ้านสองพี่น้อง (ห่างจาก A = <b>1.5 กม.</b>)</li>
+            <li><b>จุด C :</b> ปากทางถนนหาดบ้าย-เชียงของ (ห่างจาก B = <b>2.0 กม.</b> / รวม A→C = <b>3.5 กม.</b>)</li>
+            <li><i>* สามารถวิ่งไป-กลับ A→B→C→B→A ระบบคำนวณระยะทางให้อัตโนมัติ</i></li>
+        </ul>
+        <hr>
+        <h6 class="fw-bold text-warning-emphasis">🏅 รางวัลสุขภาพดี Song Pee Nong Run 1.0:</h6>
+        <ul class="small mb-0">
+            <li>🥉 <b>ผู้เข้าร่วมทุกระยะ:</b> รับใบเกียรติบัตรออนไลน์พร้อมเสียงประกาศเกียรติคุณทันที</li>
+            <li>🥈 <b>สะสมระยะครบ 50 กม. ขึ้นไป:</b> รับเหรียญที่ระลึกสุขภาพดีบ้านสองพี่น้อง</li>
+            <li>🥇 <b>อันดับ 1-10 สูงสุด:</b> รับโล่เกียรติยศโครงการ Song Pee Nong Run 1.0</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="container py-3" style="max-width: 600px;">
+    <!-- ส่วนหัวโครงการ (Banner) -->
+    <div class="hero-banner">
+        <div class="hero-badge">🏃‍♂️ โครงการเดิน-วิ่งเพื่อสุขภาพชุมชน</div>
+        <h3 class="fw-bold mb-1" style="letter-spacing: 0.5px;">SONG PEE NONG RUN 1.0</h3>
+        <p class="small mb-0 opacity-90">โรงเรียนบ้านสองพี่น้อง • รพ.สต.บ้านสองพี่น้อง • ถนนหาดบ้าย-เชียงของ</p>
+    </div>
+
+    <!-- ปุ่มเปิดระบบเสียงทักทาย -->
+    <div class="text-center mb-3">
+        <button id="voiceBtn" class="btn-voice-unlock shadow-sm" onclick="unlockAudio()">🔊 กดเปิดระบบเสียงทักทาย</button>
+    </div>
+
+    <!-- เมนูหลัก 4 แท็บ -->
+    <ul class="nav nav-pills nav-fill mb-3 bg-white p-1 rounded-pill shadow-sm overflow-auto flex-nowrap" id="pills-tab" role="tablist">
+        <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-reg" type="button">1. ลงทะเบียน</button></li>
+        <li class="nav-item"><button class="nav-link" id="pills-run-tab" data-bs-toggle="pill" data-bs-target="#tab-run" type="button">2. สแกนจุด</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-stat" type="button" onclick="fetchDataFromCloud()">3. อันดับรวม</button></li>
+        <li class="nav-item"><button class="nav-link" id="pills-me-tab" data-bs-toggle="pill" data-bs-target="#tab-me" type="button">4. สถิติฉัน</button></li>
+    </ul>
+
+    <div class="tab-content">
+        <!-- TAB 1: ลงทะเบียน -->
+        <div class="tab-pane fade show active" id="tab-reg">
+            <div class="card p-4 mx-auto">
+                <h6 class="mb-3 fw-bold text-center text-success">ลงทะเบียนนักวิ่ง / แก้ไขชื่อ</h6>
+                <form id="regForm">
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">เลข BIB ประจำตัว</label>
+                        <input type="text" id="regBib" class="form-control form-control-lg rounded-3" placeholder="เช่น 001 หรือ SPN01" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label small fw-semibold">ชื่อเล่น / ฉายา (สำหรับเสียง AI เรียกชื่อ)</label>
+                        <input type="text" id="regName" class="form-control form-control-lg rounded-3" placeholder="เช่น พี่เอก, น้องเมย์" required>
+                    </div>
+                    <button type="submit" class="btn btn-success w-100 py-2 fw-bold shadow-sm mb-3 rounded-3">บันทึกการลงทะเบียน</button>
+                </form>
+
+                <span class="hub-label">ศูนย์รวมข้อมูล Song Pee Nong Run Hub</span>
+                <div class="d-grid gap-2">
+                    <button class="btn btn-info btn-hub text-white shadow-sm py-2" data-bs-toggle="modal" data-bs-target="#newsModal">📢 คู่มือเส้นทาง & ข่าวสารกิจกรรม</button>
+                    <a href="https://m.me/" target="_blank" class="btn btn-primary btn-hub shadow-sm py-2">💬 ติดต่อทีมงานโครงการ</a>
+                    <div class="row g-2">
+                        <div class="col-6"><a href="tel:053791426" class="btn btn-danger btn-sm w-100 fw-bold py-2" style="border-radius:10px;">🆘 ตร.เชียงของ</a></div>
+                        <div class="col-6"><a href="tel:1669" class="btn btn-danger btn-sm w-100 fw-bold py-2" style="border-radius:10px;">🚑 กู้ชีพ / รพ.สต.</a></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: สแกนจุดเช็คอิน -->
+        <div class="tab-pane fade" id="tab-run">
+            <div class="card p-3 mx-auto">
+                <!-- แสดงข้อมูลเส้นทาง A - B - C -->
+                <div class="route-guide">
+                    <div class="fw-bold small text-teal-800 mb-2 text-success">📍 เส้นทางเช็คอิน Song Pee Nong Run 1.0</div>
+                    <div class="route-step">
+                        <div class="d-flex align-items-center"><span class="point-pill bg-success">A</span><span>โรงเรียนบ้านสองพี่น้อง</span></div>
+                        <span class="badge bg-light text-dark border">จุดเริ่มต้น</span>
+                    </div>
+                    <div class="text-center text-muted" style="font-size: 0.75rem;">⬇️ ระยะทาง 1.5 กม.</div>
+                    <div class="route-step">
+                        <div class="d-flex align-items-center"><span class="point-pill bg-primary">B</span><span>รพ.สต.บ้านสองพี่น้อง</span></div>
+                        <span class="badge bg-primary-subtle text-primary">+1.5 กม.</span>
+                    </div>
+                    <div class="text-center text-muted" style="font-size: 0.75rem;">⬇️ ระยะทาง 2.0 กม.</div>
+                    <div class="route-step">
+                        <div class="d-flex align-items-center"><span class="point-pill bg-warning text-dark">C</span><span>ปากทางถนนหาดบ้าย-เชียงของ</span></div>
+                        <span class="badge bg-warning-subtle text-dark">+2.0 กม. (รวม 3.5 กม.)</span>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label class="small text-muted fw-semibold mb-1">เลข BIB ของคุณ</label>
+                    <input type="text" id="scanBib" class="form-control text-center border-success fw-bold fs-5 rounded-3" placeholder="ระบุเลข BIB">
+                </div>
+
+                <!-- กล้องสแกน QR -->
+                <div id="reader" class="mb-3"></div>
+                <div class="d-grid gap-2 mb-3">
+                    <button id="startScanBtn" class="btn btn-dark rounded-pill py-2 fw-semibold" onclick="startScanner()">📸 เปิดกล้องสแกน QR Code</button>
+                    <button id="stopScanBtn" class="btn btn-outline-danger rounded-pill py-2 fw-semibold" onclick="stopScanner()" style="display:none;">ปิดกล้อง</button>
+                </div>
+
+                <!-- ปุ่มจำลองการสแกน QR (สำหรับทดสอบระบบได้ทันที) -->
+                <div class="bg-light p-2 rounded-4 border mb-3 text-center">
+                    <div class="small text-muted mb-2" style="font-size: 0.75rem;">⚡ ทดสอบสแกนจุดด่วน (กรณีไม่ได้ส่องกล้อง QR จริง):</div>
+                    <div class="btn-group w-100" role="group">
+                        <button type="button" class="btn btn-outline-success btn-sm fw-semibold" onclick="handleScannedPoint('A')">สแกนจุด A</button>
+                        <button type="button" class="btn btn-outline-primary btn-sm fw-semibold" onclick="handleScannedPoint('B')">สแกนจุด B</button>
+                        <button type="button" class="btn btn-outline-warning text-dark btn-sm fw-semibold" onclick="handleScannedPoint('C')">สแกนจุด C</button>
+                    </div>
+                </div>
+
+                <div id="scanStatus" class="alert alert-light text-center py-2 border rounded-4 small fw-semibold">พร้อมเช็คอิน... กรุณาสแกนจุด A, B หรือ C</div>
+
+                <!-- ปุ่มกดยืนยันบันทึกเฉพาะจุด A, B, C -->
+                <div id="btnArea">
+                    <button id="btnA" class="btn btn-success btn-checkpoint w-100" onclick="checkPoint('A')">บันทึกจุด A (โรงเรียนบ้านสองพี่น้อง)</button>
+                    <button id="btnB" class="btn btn-primary btn-checkpoint w-100" onclick="checkPoint('B')">บันทึกจุด B (รพ.สต.บ้านสองพี่น้อง)</button>
+                    <button id="btnC" class="btn btn-warning text-dark btn-checkpoint w-100" onclick="checkPoint('C')">บันทึกจุด C (ปากทางถนนหาดบ้าย-เชียงของ)</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: อันดับรวม (LEADERBOARD) -->
+        <div class="tab-pane fade" id="tab-stat">
+            <div class="card p-3">
+                <div class="total-km-box shadow-sm">
+                    <small class="opacity-90">รวมพลังเดิน-วิ่งชาว Song Pee Nong Run 1.0</small>
+                    <h2 class="fw-bold mb-0 mt-1"><span id="grandTotalKm">0.00</span> กม.</h2>
+                </div>
+                <div class="text-center mb-2" id="paginationArea">
+                    <button class="btn btn-outline-success btn-sm pagination-btn active" onclick="changePage(1)">1</button>
+                    <button class="btn btn-outline-success btn-sm pagination-btn" onclick="changePage(2)">2</button>
+                    <button class="btn btn-outline-success btn-sm pagination-btn" onclick="changePage(3)">3</button>
+                    <button class="btn btn-outline-success btn-sm pagination-btn" onclick="changePage(4)">4</button>
+                    <button class="btn btn-outline-success btn-sm pagination-btn" onclick="changePage(5)">5</button>
+                </div>
+                <div class="table-responsive" style="max-height: 420px; overflow-y: auto;">
+                    <table class="table table-hover table-sm align-middle">
+                        <thead class="table-light small text-muted">
+                            <tr>
+                                <th>อันดับ</th>
+                                <th>BIB</th>
+                                <th>นักวิ่ง</th>
+                                <th class="text-end">ระยะทาง (กม.)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="top10Body"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: สถิติฉัน (MY STATS) -->
+        <div class="tab-pane fade" id="tab-me">
+            <div class="card p-3 mx-auto text-center">
+                <div class="input-group mb-3">
+                    <input type="text" id="myBibSearch" class="form-control text-center fw-bold rounded-start-pill" placeholder="ระบุเลข BIB ของคุณ">
+                    <button class="btn btn-success px-4 rounded-end-pill fw-semibold" onclick="loadMyStats()">ดูสถิติ</button>
+                </div>
+                
+                <div id="runnerProfile" style="display: none; text-align: center; margin-bottom: 15px; background: #f0fdfa; border: 1px solid #ccfbf1; padding: 12px; border-radius: 16px;">        
+                    <div style="font-size: 0.85rem; color: #0f766e;">ยินดีต้อนรับนักวิ่งสุขภาพดี</div>
+                    <div id="displayRunnerName" style="font-size: 1.5rem; font-weight: 700; color: #0d9488;"></div>
+                    <button onclick="resetCurrentUser()" style="background:none; border:none; color:#64748b; font-size:0.75rem; text-decoration:underline; cursor:pointer;">(ไม่ใช่ฉัน? คลิกเพื่อเปลี่ยนเลข BIB)</button>
+                </div>
+
+                <div id="myResultArea" style="display: none;">
+                    <div id="myRankDisplay" class="rank-badge">🏆 อันดับที่ --</div>
+                    <h5 id="myNameDisplay" class="fw-bold text-dark mb-1">-</h5>
+                    <div id="myMedalDisplay" style="font-size:2.8rem; margin:8px 0;">🏃‍♂️</div>
+                     
+                    <div id="certArea" class="mt-2" style="display:none;">
+                        <button onclick="generateCertificate()" class="btn btn-warning w-100 shadow-sm fw-bold p-3 text-dark" style="border-radius:16px;">
+                            📜 รับเกียรติบัตรออนไลน์ Song Pee Nong Run 1.0
+                        </button>
+                        <canvas id="certCanvas" style="display:none;"></canvas>
+                    </div>
+
+                    <div class="px-2 mt-3">
+                        <div class="d-flex justify-content-between small fw-semibold mb-1">
+                            <span class="text-muted">เป้าหมายสุขภาพดี 50 กม.</span>
+                            <span class="text-success"><span id="myDistDisplay">0.00</span> / 50.00 กม.</span>
+                        </div>
+                        <div class="progress" style="height:14px; background:#e2e8f0; border-radius:10px;">
+                            <div id="myProgressBar" class="progress-bar bg-success progress-bar-striped progress-bar-animated" style="width: 0%; border-radius:10px;"></div>
+                        </div>
+                    </div>
+                    <div id="myHistoryList" class="text-start mt-3"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    /**
+     * ตั้งค่า URL ของ Google Apps Script Web App
+     * หากเว้นว่างไว้ ("") ระบบจะทำงานผ่าน LocalStorage ในเครื่องอัตโนมัติ (พร้อมข้อมูลตัวอย่าง)
+     */
+    const SCRIPT_URL = "";
+
+    // กำหนดระยะทางสะสมของจุดสแกน A, B, C
+    // A = โรงเรียนบ้านสองพี่น้อง (0 กม.)
+    // B = โรงพยาบาลส่งเสริมสุขภาพบ้านสองพี่น้อง (ห่างจาก A = 1.5 กม.)
+    // C = ปากทางถนนหาดบ้าย-เชียงของ (ห่างจาก B = 2.0 กม. -> รวมจาก A = 3.5 กม.)
+    const distances = {
+        'A': 0.0,
+        'B': 1.5,
+        'C': 3.5
+    };
+
+    const pointNames = {
+        'A': 'โรงเรียนบ้านสองพี่น้อง',
+        'B': 'โรงพยาบาลส่งเสริมสุขภาพบ้านสองพี่น้อง',
+        'C': 'ปากทางถนนหาดบ้าย-เชียงของ'
+    };
+
+    let html5QrCode = null;
+    let activeSession = null;
+    let fullSortedData = [];
+    let namesDict = {};
+
+    // ระบบจัดเก็บข้อมูลสำรองใน LocalStorage (กรณีไม่ได้เชื่อมต่อ Google Sheets หรือทำงานแบบออฟไลน์)
+    const STORAGE_KEYS = {
+        RUNNERS: 'spn_run_1_runners',
+        LOGS: 'spn_run_1_logs'
+    };
+
+    function initLocalDatabase() {
+        if (!localStorage.getItem(STORAGE_KEYS.RUNNERS)) {
+            const seedRunners = {
+                '001': 'ครูสมชาย',
+                '002': 'หมอแก้ว รพ.สต.',
+                '003': 'ลุงบุญมี สองพี่น้อง',
+                '004': 'น้องแพรว'
+            };
+            localStorage.setItem(STORAGE_KEYS.RUNNERS, JSON.stringify(seedRunners));
+        }
+        if (!localStorage.getItem(STORAGE_KEYS.LOGS)) {
+            const now = Date.now();
+            const seedLogs = [
+                { time: new Date(now - 7200000).toISOString(), bib: '001', name: 'ครูสมชาย', start: 'A', end: 'B', distance: 1.5, startTime: new Date(now - 7800000).toISOString() },
+                { time: new Date(now - 6400000).toISOString(), bib: '001', name: 'ครูสมชาย', start: 'B', end: 'C', distance: 2.0, startTime: new Date(now - 7200000).toISOString() },
+                { time: new Date(now - 5000000).toISOString(), bib: '002', name: 'หมอแก้ว รพ.สต.', start: 'B', end: 'C', distance: 2.0, startTime: new Date(now - 5800000).toISOString() },
+                { time: new Date(now - 3600000).toISOString(), bib: '003', name: 'ลุงบุญมี สองพี่น้อง', start: 'A', end: 'B', distance: 1.5, startTime: new Date(now - 4300000).toISOString() }
+            ];
+            localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(seedLogs));
+        }
+    }
+
+    function showToast(message) {
+        const toast = document.getElementById('toastBox');
+        toast.innerText = message;
+        toast.style.display = 'block';
+        clearTimeout(window.toastTimer);
+        window.toastTimer = setTimeout(() => {
+            toast.style.display = 'none';
+        }, 3500);
+    }
+
+    // เปิดกล้องสแกน QR Code
+    async function startScanner() {
+        try {
+            const cams = await Html5Qrcode.getCameras();
+            if (cams && cams.length > 0) {
+                document.getElementById('startScanBtn').style.display = 'none';
+                document.getElementById('stopScanBtn').style.display = 'block';
+                if (!html5QrCode) html5QrCode = new Html5Qrcode("reader");
+                await html5QrCode.start(
+                    { facingMode: "environment" },
+                    { fps: 10, qrbox: 240 },
+                    (text) => {
+                        try {
+                            let p = null;
+                            if (text.includes('point=')) {
+                                const url = new URL(text);
+                                p = url.searchParams.get("point");
+                            } else if (['A', 'B', 'C'].includes(text.trim().toUpperCase())) {
+                                p = text.trim().toUpperCase();
+                            }
+                            if (p && pointNames[p]) {
+                                handleScannedPoint(p);
+                                stopScanner();
+                            }
+                        } catch (e) {}
+                    }
+                );
+            } else {
+                showToast("ไม่พบกล้องในอุปกรณ์ สามารถใช้ปุ่มทดสอบสแกน A, B, C ด้านล่างได้ค่ะ");
+            }
+        } catch (err) {
+            showToast("ไม่สามารถเปิดกล้องได้ กรุณาอนุญาตสิทธิ์การใช้กล้องหรือใช้ปุ่มทดสอบสแกนด้านล่าง");
+        }
+    }
+
+    function stopScanner() {
+        if (html5QrCode && html5QrCode.isScanning) {
+            html5QrCode.stop().then(() => {
+                document.getElementById('startScanBtn').style.display = 'block';
+                document.getElementById('stopScanBtn').style.display = 'none';
+            }).catch(() => {});
+        }
+    }
+
+    // จัดการเมื่อสแกนพบจุด A, B หรือ C
+    async function handleScannedPoint(p) {
+        const bib = document.getElementById('scanBib').value.trim();
+        if (!bib) {
+            showToast("กรุณาระบุเลข BIB ก่อนสแกนจุดเช็คอินค่ะ");
+            speak("กรุณาระบุเลข บิบ ก่อนสแกนจุดค่ะ");
+            document.getElementById('scanBib').focus();
+            return;
+        }
+
+        document.querySelectorAll('.btn-checkpoint').forEach(b => b.style.display = 'none');
+        const btn = document.getElementById('btn' + p);
+
+        if (btn) {
+            btn.style.display = 'block';
+            btn.disabled = true;
+            btn.innerText = "กำลังตรวจสอบจุดสแกน... ⏳";
+            btn.style.opacity = "0.75";
+
+            document.getElementById('scanStatus').innerHTML = `📍 พบจุดสแกน <b>${p}</b> : ${pointNames[p]}`;
+
+            // เสียงทักทายแจ้งเตือนทันทีระหว่างตรวจสอบชื่อ
+            speak("รอสักครู่ค่ะ กำลังตรวจสอบจุดสแกน");
+
+            const name = await getNameFromDatabase(bib);
+
+            setTimeout(() => {
+                speak("พบจุดสแกนที่ " + pointNames[p] + " ของคุณ " + name + " ค่ะ");
+                btn.disabled = false;
+                btn.style.opacity = "1";
+                btn.innerText = `✅ ยืนยันบันทึกจุด ${p} (${pointNames[p]})`;
+            }, 2500);
+        }
+    }
+
+    // ดึงชื่อนักวิ่งจากฐานข้อมูล (Cloud หรือ LocalStorage)
+    async function getNameFromDatabase(bib) {
+        if (!bib) return "นักวิ่ง";
+        if (SCRIPT_URL) {
+            try {
+                const res = await fetch(`${SCRIPT_URL}?action=getMyStats&bib=${encodeURIComponent(bib)}`);
+                const data = await res.json();
+                if (data && data.name) return data.name;
+            } catch (e) {}
+        }
+        const runners = JSON.parse(localStorage.getItem(STORAGE_KEYS.RUNNERS) || '{}');
+        return runners[bib] || "นักวิ่งหมายเลข " + bib;
+    }
+
+    function resetScannerUI() {
+        document.querySelectorAll('.btn-checkpoint').forEach(btn => {
+            btn.style.display = 'none';
+            btn.disabled = false;
+            btn.style.opacity = "1";
+            const code = btn.id.replace('btn', '');
+            btn.innerText = `บันทึกจุด ${code} (${pointNames[code]})`;
+        });
+
+        const statusLabel = document.getElementById('scanStatus');
+        if (statusLabel) statusLabel.innerText = "พร้อมเช็คอิน... กรุณาสแกนจุด A, B หรือ C";
+
+        const startBtn = document.getElementById('startScanBtn');
+        if (startBtn) startBtn.style.display = 'block';
+    }
+
+    // บันทึกข้อมูลการเช็คอินและคำนวณระยะทาง
+    async function checkPoint(code) {
+        const bib = document.getElementById('scanBib').value.trim();
+        if (!bib) {
+            showToast("กรุณาระบุเลข BIB");
+            return;
+        }
+
+        const currentBtn = document.getElementById('btn' + code);
+        if (currentBtn) {
+            currentBtn.innerText = "กำลังบันทึกข้อมูล... ⏳";
+            currentBtn.disabled = true;
+        }
+
+        showLoading(true);
+        const name = await getNameFromDatabase(bib);
+        const now = new Date();
+        let msg = "";
+
+        if (!activeSession || activeSession.bib !== bib) {
+            // เริ่มต้นจุดแรกของการวิ่งรอบนี้
+            activeSession = { start: code, bib: bib, startTime: now.toISOString() };
+            msg = "บันทึกจุดสแกนที่ " + pointNames[code] + " เรียบร้อยแล้ว วิ่งต่อไปได้ค่ะคุณ " + name + " สู้ๆ นะคะ";
+            await saveRunRecord({
+                time: now.toISOString(),
+                bib: bib,
+                name: name,
+                start: code,
+                end: code,
+                distance: 0,
+                startTime: now.toISOString()
+            });
+        } else {
+            // คำนวณระยะทางระหว่างจุดก่อนหน้ากับจุดปัจจุบัน
+            const dist = Math.abs(distances[code] - distances[activeSession.start]);
+            if (dist === 0) {
+                showLoading(false);
+                if (currentBtn) {
+                    currentBtn.disabled = false;
+                    currentBtn.innerText = `✅ ยืนยันบันทึกจุด ${code} (${pointNames[code]})`;
+                }
+                speak("อยู่ที่จุดเดิมค่ะคุณ " + name);
+                showToast("คุณอยู่ที่จุดเดิม (" + pointNames[code] + ") กรุณาวิ่งไปยังจุดถัดไป");
+                return;
+            }
+
+            // แปลงตัวเลขทศนิยมให้อ่านเสียงภาษาไทยชัดเจน (เช่น 1.5 -> 1.5 กิโลเมตร)
+            const distFormatted = Number.isInteger(dist) ? dist.toString() : dist.toFixed(1);
+            msg = "บันทึกจุดสแกนที่ " + pointNames[code] + " เรียบร้อยแล้ว ระยะเพิ่ม " + distFormatted + " กิโลเมตร วิ่งต่อไปได้ค่ะคุณ " + name + " สู้ๆ นะคะ";
+
+            await saveRunRecord({
+                time: now.toISOString(),
+                bib: bib,
+                name: name,
+                start: activeSession.start,
+                end: code,
+                distance: dist,
+                startTime: activeSession.startTime
+            });
+
+            // อัปเดตจุดเริ่มต้นใหม่เป็นจุดล่าสุด
+            activeSession = { start: code, bib: bib, startTime: now.toISOString() };
+        }
+
+        showLoading(false);
+
+        setTimeout(() => {
+            speak(msg);
+            if (currentBtn) currentBtn.innerText = "บันทึกสำเร็จแล้ว ✅";
+            showToast("บันทึกสำเร็จ! " + pointNames[code]);
+
+            document.getElementById('myBibSearch').value = bib;
+            localStorage.setItem('lastUsedBib', bib);
+
+            setTimeout(() => {
+                bootstrap.Tab.getOrCreateInstance(document.getElementById('pills-me-tab')).show();
+                loadMyStats(true);
+                resetScannerUI();
+            }, 3500);
+        }, 800);
+    }
+
+    // บันทึกประวัติลง Cloud (ถ้ามี) และ LocalStorage
+    async function saveRunRecord(record) {
+        if (SCRIPT_URL) {
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: JSON.stringify({
+                        action: 'record',
+                        bib: record.bib,
+                        name: record.name,
+                        start: record.start,
+                        end: record.end,
+                        distance: record.distance,
+                        startTime: record.startTime
+                    })
+                });
+            } catch (e) {}
+        }
+
+        const logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS) || '[]');
+        logs.unshift(record);
+        localStorage.setItem(STORAGE_KEYS.LOGS, JSON.stringify(logs));
+    }
+
+    // ฟอร์มลงทะเบียน
+    document.getElementById('regForm').onsubmit = async (e) => {
+        e.preventDefault();
+        const bib = document.getElementById('regBib').value.trim();
+        const name = document.getElementById('regName').value.trim();
+        if (!bib || !name) return;
+
+        showLoading(true);
+
+        if (SCRIPT_URL) {
+            try {
+                await fetch(SCRIPT_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    body: JSON.stringify({ action: 'register', bib: bib, name: name })
+                });
+            } catch (e) {}
+        }
+
+        // บันทึกลง LocalStorage
+        const runners = JSON.parse(localStorage.getItem(STORAGE_KEYS.RUNNERS) || '{}');
+        runners[bib] = name;
+        localStorage.setItem(STORAGE_KEYS.RUNNERS, JSON.stringify(runners));
+        localStorage.setItem('lastUsedBib', bib);
+
+        document.getElementById('scanBib').value = bib;
+        document.getElementById('myBibSearch').value = bib;
+
+        showLoading(false);
+        speak("ลงทะเบียนเรียบร้อย มาสร้างตำนานด้วยกันนะคะคุณ " + name);
+        showToast("ลงทะเบียน BIB " + bib + " (" + name + ") สำเร็จ!");
+
+        bootstrap.Tab.getOrCreateInstance(document.querySelector('button[data-bs-target="#tab-run"]')).show();
+    };
+
+    // โหลดสถิติส่วนตัว
+    async function loadMyStats(silentVoice = false) {
+        const inputField = document.getElementById('myBibSearch');
+        if (!inputField) return;
+
+        const inputBib = inputField.value.trim();
+        if (!inputBib) {
+            showToast("กรุณาระบุเลข BIB เพื่อดูสถิติ");
+            return;
+        }
+
+        localStorage.setItem('lastUsedBib', inputBib);
+        document.getElementById('scanBib').value = inputBib;
+        showLoading(true);
+
+        let name = "";
+        let totalDist = 0;
+        let rank = "-";
+        let history = [];
+
+        if (SCRIPT_URL) {
+            try {
+                const res = await fetch(`${SCRIPT_URL}?action=getMyStats&bib=${encodeURIComponent(inputBib)}`);
+                if (res.ok) {
+                    const data = await res.json();
+                    name = data.name;
+                    totalDist = data.totalDist || 0;
+                    rank = data.rank || "-";
+                    history = data.history || [];
+                }
+            } catch (e) {}
+        }
+
+        // หากไม่ได้เชื่อมต่อ Cloud หรือดึงไม่สำเร็จ ให้ดึงจาก LocalStorage
+        if (!name) {
+            const runners = JSON.parse(localStorage.getItem(STORAGE_KEYS.RUNNERS) || '{}');
+            const logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS) || '[]');
+            name = runners[inputBib] || "นักวิ่งหมายเลข " + inputBib;
+
+            // คำนวณอันดับรวมจากทุกคน
+            const summary = {};
+            Object.keys(runners).forEach(b => summary[b] = 0);
+            logs.forEach(item => {
+                summary[item.bib] = (summary[item.bib] || 0) + parseFloat(item.distance || 0);
+            });
+            const sorted = Object.entries(summary).sort((a, b) => b[1] - a[1]);
+            const foundIdx = sorted.findIndex(entry => entry[0] === inputBib);
+            rank = foundIdx !== -1 ? (foundIdx + 1) : sorted.length + 1;
+            totalDist = summary[inputBib] || 0;
+
+            const userLogs = logs.filter(l => String(l.bib) === String(inputBib));
+            history = userLogs.map(l => [l.time, 'RUN', l.bib, l.name, l.start, l.distance, l.startTime, l.end]);
+        }
+
+        const histArray = history.map(r => {
+            const d = new Date(r[0]);
+            const dStr = d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' });
+            const tStr = d.toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
+            const dist = parseFloat(r[5] || 0);
+
+            let ps = "--:--";
+            if (dist > 0 && r[6]) {
+                const diff = new Date(r[0]) - new Date(r[6]);
+                if (diff > 0 && diff < 18000000) {
+                    const paceDecimal = (diff / 60000) / dist;
+                    const pMin = Math.floor(paceDecimal);
+                    const pSec = Math.round((paceDecimal - pMin) * 60);
+                    ps = pMin + ":" + pSec.toString().padStart(2, '0');
+                }
+            }
+
+            const startLabel = pointNames[r[4]] || r[4];
+            const endLabel = pointNames[r[7]] || r[7];
+            const routeText = (r[4] === r[7])
+                ? `📍 เช็คอินเริ่มต้นที่ ${startLabel}`
+                : `📍 ${startLabel} ➡️ ${endLabel}`;
+
+            return `
+                <div class="history-card shadow-sm border-start border-success border-4">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <span class="text-success fw-bold small">📅 ${dStr} | 🕒 ${tStr} น.</span>
+                        <span class="badge bg-info-subtle text-dark">Pace ${ps}</span>
+                        <span class="text-primary fw-bold">+${dist.toFixed(2)} กม.</span>
+                    </div>
+                    <div class="small text-muted text-start">${routeText}</div>
+                </div>
+            `;
+        });
+
+        document.getElementById('displayRunnerName').innerText = `${name} (BIB: ${inputBib})`;
+        document.getElementById('myRankDisplay').innerText = "🏆 อันดับที่ " + rank;
+        document.getElementById('myNameDisplay').innerText = name;
+        document.getElementById('myDistDisplay').innerText = totalDist.toFixed(2);
+
+        // ไอคอนเหรียญตามระยะทางสะสม
+        let medalIcon = "🏃‍♂️";
+        if (totalDist >= 50) medalIcon = "🥇";
+        else if (totalDist >= 10) medalIcon = "🥈";
+        else if (totalDist >= 3.5) medalIcon = "🥉";
+        document.getElementById('myMedalDisplay').innerText = medalIcon;
+
+        const progressPercent = Math.min((totalDist / 50) * 100, 100);
+        document.getElementById('myProgressBar').style.width = progressPercent + '%';
+
+        document.getElementById('myHistoryList').innerHTML =
+            `<h6 class="fw-bold mb-2 small text-secondary text-start">ประวัติการเดิน-วิ่งล่าสุด (${history.length} รายการ):</h6>` +
+            (histArray.length > 0 ? histArray.join('') : '<div class="text-center text-muted small py-3 bg-light rounded-3">ยังไม่มีประวัติการสแกนจุด เริ่มต้นสแกนจุด A, B หรือ C ได้เลยค่ะ!</div>');
+
+        ['runnerProfile', 'myResultArea', 'certArea'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.style.display = 'block';
+        });
+
+        if (!silentVoice) {
+            speak("สวัสดีค่ะคุณ " + name + " ตอนนี้คุณวิ่งไปแล้ว " + totalDist.toFixed(2) + " กิโลเมตร");
+        }
+
+        showLoading(false);
+    }
+
+    function resetCurrentUser() {
+        localStorage.removeItem('lastUsedBib');
+        document.getElementById('myBibSearch').value = '';
+        document.getElementById('runnerProfile').style.display = 'none';
+        document.getElementById('myResultArea').style.display = 'none';
+    }
+
+    // สร้างใบเกียรติบัตรออนไลน์ Song Pee Nong Run 1.0 ด้วย HTML5 Canvas
+    function generateCertificate() {
+        showLoading(true);
+        try {
+            const nameForSpeak = document.getElementById('myNameDisplay').innerText;
+            const distForSpeak = document.getElementById('myDistDisplay').innerText;
+            const rankRaw = document.getElementById('myRankDisplay').innerText;
+            const rankForSpeak = rankRaw.replace('🏆 อันดับที่ ', '').replace('อันดับที่ ', '').trim();
+
+            const congratsMsg = "ขอแสดงความยินดีและมอบใบเกียรติบัตรแก่คุณ " + nameForSpeak +
+                " ที่เข้าร่วมวิ่งโครงการ สองพี่น้อง รัน หนึ่งจุดศูนย์ " +
+                " สะสมระยะทางได้ " + distForSpeak + " กิโลเมตร " +
+                " ลำดับที่ " + rankForSpeak + " ยินดีด้วยค่ะ";
+
+            speak(congratsMsg);
+            triggerConfetti();
+
+            const canvas = document.getElementById('certCanvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = 1600;
+            canvas.height = 1131;
+
+            // พื้นหลังเกียรติบัตรโทนหรูหรา
+            const bgGrad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
+            bgGrad.addColorStop(0, '#0f766e');
+            bgGrad.addColorStop(0.5, '#0284c7');
+            bgGrad.addColorStop(1, '#1e293b');
+            ctx.fillStyle = bgGrad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // กรอบสีทองด้านใน
+            ctx.strokeStyle = '#fbbf24';
+            ctx.lineWidth = 14;
+            ctx.strokeRect(45, 45, canvas.width - 90, canvas.height - 90);
+
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.lineWidth = 3;
+            ctx.strokeRect(68, 68, canvas.width - 136, canvas.height - 136);
+
+            // หัวข้อเกียรติบัตร
+            ctx.textAlign = 'center';
+            ctx.fillStyle = '#fde68a';
+            ctx.font = 'bold 42px "Prompt", sans-serif';
+            ctx.fillText('ใบประกาศเกียรติคุณ • CERTIFICATE OF ACHIEVEMENT', canvas.width / 2, 180);
+
+            ctx.fillStyle = '#ffffff';
+            ctx.font = 'bold 74px "Prompt", sans-serif';
+            ctx.fillText('SONG PEE NONG RUN 1.0', canvas.width / 2, 275);
+
+            ctx.fillStyle = '#bae6fd';
+            ctx.font = '34px "Prompt", sans-serif';
+            ctx.fillText('โครงการเดิน-วิ่งเพื่อสุขภาพชุมชนบ้านสองพี่น้อง', canvas.width / 2, 335);
+
+            ctx.fillStyle = '#e2e8f0';
+            ctx.font = '32px "Prompt", sans-serif';
+            ctx.fillText('ขอมอบเกียรติบัตรฉบับนี้ให้ไว้เพื่อแสดงว่า', canvas.width / 2, 435);
+
+            // ชื่อนักวิ่ง
+            ctx.fillStyle = '#fbbf24';
+            ctx.font = 'bold 92px "Prompt", sans-serif';
+            ctx.fillText(nameForSpeak, canvas.width / 2, 555);
+
+            // เส้นคั่นใต้ชื่อ
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.6)';
+            ctx.lineWidth = 3;
+            ctx.beginPath();
+            ctx.moveTo(420, 585);
+            ctx.lineTo(1180, 585);
+            ctx.stroke();
+
+            // รายละเอียดระยะทางและอันดับ
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '36px "Prompt", sans-serif';
+            ctx.fillText(`ได้เข้าร่วมกิจกรรมเดิน-วิ่งสะสมระยะทาง รวมทั้งสิ้น ${distForSpeak} กิโลเมตร`, canvas.width / 2, 665);
+
+            ctx.fillStyle = '#fde68a';
+            ctx.font = 'bold 42px "Prompt", sans-serif';
+            ctx.fillText(`🏆 ลำดับที่ ${rankForSpeak} ของโครงการ`, canvas.width / 2, 740);
+
+            // เส้นทาง
+            ctx.fillStyle = '#cbd5e1';
+            ctx.font = '26px "Prompt", sans-serif';
+            ctx.fillText('เส้นทาง: โรงเรียนบ้านสองพี่น้อง • รพ.สต.บ้านสองพี่น้อง • ปากทางถนนหาดบ้าย-เชียงของ', canvas.width / 2, 825);
+
+            // วันที่ออกเกียรติบัตร
+            const d = new Date();
+            const dateStr = d.toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' });
+            ctx.fillStyle = '#ffffff';
+            ctx.font = '30px "Prompt", sans-serif';
+            ctx.fillText(`ให้ไว้ ณ วันที่ ${dateStr}`, canvas.width / 2, 920);
+            ctx.fillText('คณะกรรมการดำเนินงานโครงการ Song Pee Nong Run 1.0', canvas.width / 2, 980);
+
+            const dataUrl = canvas.toDataURL('image/png');
+            showLoading(false);
+
+            const win = window.open('', '_blank');
+            if (win) {
+                win.document.write(`
+                    <!DOCTYPE html>
+                    <html lang="th">
+                    <head>
+                        <meta charset="UTF-8">
+                        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+                        <title>ใบเกียรติบัตรของ ${nameForSpeak} - Song Pee Nong Run 1.0</title>
+                        <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@400;600&display=swap" rel="stylesheet">
+                        <style>
+                            body { margin:0; background:#0f172a; display:flex; flex-direction:column; justify-content:center; align-items:center; min-height:100vh; font-family:'Prompt', sans-serif; color:white; padding: 20px; box-sizing: border-box; }
+                            img { max-width:100%; max-height:75vh; border-radius:16px; box-shadow:0 15px 35px rgba(0,0,0,0.6); border: 3px solid #fbbf24; }
+                            .btn-save { margin-top: 20px; padding: 14px 30px; background:#fbbf24; color:#0f172a; border-radius:50px; text-decoration:none; font-weight:bold; font-size:1rem; box-shadow: 0 5px 15px rgba(251, 191, 36, 0.4); }
+                            .msg { margin-bottom: 15px; font-size: 1.15rem; text-align: center; color: #fde68a; }
+                        </style>
+                    </head>
+                    <body>
+                        <div class="msg">✨ ยินดีด้วยกับความสำเร็จของคุณ ${nameForSpeak} ✨</div>
+                        <img src="${dataUrl}" alt="Certificate">
+                        <a href="${dataUrl}" download="SongPeeNongRun_Certificate_${nameForSpeak}.png" class="btn-save">💾 บันทึกรูปภาพใบเกียรติบัตร</a>
+                        <p style="font-size:0.8rem; margin-top:12px; color:#94a3b8;">(บนมือถือสามารถกดค้างที่รูปภาพเพื่อบันทึกลงเครื่องได้ทันที)</p>
+                    </body>
+                    </html>
+                `);
+                win.document.close();
+            } else {
+                // กรณีเบราว์เซอร์บล็อก Pop-up ให้ดาวน์โหลดอัตโนมัติแทน
+                const link = document.createElement('a');
+                link.download = `SongPeeNongRun_Certificate_${nameForSpeak}.png`;
+                link.href = dataUrl;
+                link.click();
+                showToast("ดาวน์โหลดใบเกียรติบัตรเรียบร้อยแล้ว!");
+            }
+        } catch (error) {
+            console.error(error);
+            showLoading(false);
+        }
+    }
+
+    // โหลดข้อมูลอันดับรวม (Leaderboard)
+    async function fetchDataFromCloud() {
+        showLoading(true);
+        let summary = {};
+        let grandTotal = 0;
+        namesDict = {};
+
+        if (SCRIPT_URL) {
+            try {
+                const res = await fetch(SCRIPT_URL);
+                const rows = await res.json();
+                if (Array.isArray(rows)) {
+                    rows.slice(1).forEach(r => {
+                        const bib = r[2] ? String(r[2]).trim() : '';
+                        const type = r[1];
+                        const val = r[3];
+                        const d = parseFloat(r[5] || 0);
+                        if (type === 'REG' && bib) namesDict[bib] = val;
+                        if (type === 'RUN' && bib) {
+                            summary[bib] = (summary[bib] || 0) + d;
+                            grandTotal += d;
+                        }
+                    });
+                }
+            } catch (e) {}
+        }
+
+        // ใช้ข้อมูลจาก LocalStorage หากไม่มีการเชื่อมต่อ Cloud
+        if (Object.keys(summary).length === 0) {
+            const runners = JSON.parse(localStorage.getItem(STORAGE_KEYS.RUNNERS) || '{}');
+            const logs = JSON.parse(localStorage.getItem(STORAGE_KEYS.LOGS) || '[]');
+            namesDict = { ...runners };
+
+            Object.keys(runners).forEach(b => {
+                summary[b] = 0;
+            });
+
+            logs.forEach(item => {
+                const bib = String(item.bib).trim();
+                const d = parseFloat(item.distance || 0);
+                if (!namesDict[bib] && item.name) namesDict[bib] = item.name;
+                summary[bib] = (summary[bib] || 0) + d;
+                grandTotal += d;
+            });
+        }
+
+        document.getElementById('grandTotalKm').innerText = grandTotal.toFixed(2);
+        fullSortedData = Object.entries(summary).sort((a, b) => b[1] - a[1]);
+
+        changePage(1);
+        showLoading(false);
+    }
+
+    function changePage(pageNo) {
+        const pageSize = 30;
+        const start = (pageNo - 1) * pageSize;
+        const end = start + pageSize;
+        const pageData = fullSortedData.slice(start, end);
+
+        document.getElementById('top10Body').innerHTML = pageData.map(([bib, d], i) => {
+            const rankNum = start + i + 1;
+            let badgeRank = `${rankNum}`;
+            if (rankNum === 1) badgeRank = "🥇 1";
+            else if (rankNum === 2) badgeRank = "🥈 2";
+            else if (rankNum === 3) badgeRank = "🥉 3";
+
+            return `
+                <tr>
+                    <td class="fw-bold">${badgeRank}</td>
+                    <td><span class="badge bg-dark">${bib}</span></td>
+                    <td><b>${namesDict[bib] || 'นักวิ่ง'}</b></td>
+                    <td class="text-end fw-bold text-success">${d.toFixed(2)}</td>
+                </tr>
+            `;
+        }).join('');
+
+        document.querySelectorAll('.pagination-btn').forEach((btn, idx) => {
+            if (idx + 1 === pageNo) btn.classList.add('active');
+            else btn.classList.remove('active');
+        });
+    }
+
+    // ปลดล็อกระบบเสียงภาษาไทย
+    function unlockAudio() {
+        speak('ระบบเสียงโครงการ สองพี่น้อง รัน หนึ่งจุดศูนย์ พร้อมทำงานแล้วค่ะ ไปด้วยกันนะคะ');
+        const btn = document.getElementById('voiceBtn');
+        btn.innerText = "✅ ระบบเสียงทำงานแล้ว";
+        btn.className = "btn btn-success btn-sm rounded-pill px-4 fw-semibold";
+    }
+
+    function speak(text) {
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = 'th-TH';
+            utterance.rate = 0.98;
+            window.speechSynthesis.speak(utterance);
+        }
+    }
+
+    function showLoading(show) {
+        document.getElementById('loading').style.display = show ? 'flex' : 'none';
+    }
+
+    function triggerConfetti() {
+        const duration = 3500;
+        const animationEnd = Date.now() + duration;
+        const defaults = { startVelocity: 30, spread: 360, ticks: 60, zIndex: 9999 };
+
+        const interval = setInterval(function () {
+            const timeLeft = animationEnd - Date.now();
+            if (timeLeft <= 0) return clearInterval(interval);
+            const particleCount = 45 * (timeLeft / duration);
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: 0.25, y: 0.6 } }));
+            confetti(Object.assign({}, defaults, { particleCount, origin: { x: 0.75, y: 0.6 } }));
+        }, 250);
+    }
+
+    window.onload = function () {
+        initLocalDatabase();
+        const savedBib = localStorage.getItem('lastUsedBib');
+        if (savedBib) {
+            document.getElementById('myBibSearch').value = savedBib;
+            document.getElementById('scanBib').value = savedBib;
+            loadMyStats(true);
+        }
+        fetchDataFromCloud();
+    };
+</script>
+</body>
+</html>
